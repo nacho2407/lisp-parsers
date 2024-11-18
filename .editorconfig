@@ -1,0 +1,8 @@
+root = true
+
+[*.{c,h,l,y}]
+indent_style = space
+indent_size = 4
+
+[Makefile]
+indent_style = tab
