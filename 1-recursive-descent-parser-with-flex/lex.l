@@ -49,25 +49,11 @@ else            .
 }
 
 {operator}[ \t]+{iliteral}[ \t]+{iliteral} {
-    int i = 0;
+    char operator;
+    int first;
+    int second;
 
-    char operator = yytext[i];
-
-    char buf[MAX_BUF] = { 0 };
-
-    i += 2;
-    for(; isdigit(yytext[i]); i++)
-        buf[i - 2] = yytext[i];
-    buf[i] = '\0';
-
-    int first = atoi(buf);
-
-    int j = ++i;
-    for(; isdigit(yytext[i]); i++)
-        buf[i - j] = yytext[i];
-    buf[j] = '\0';
-
-    int second = atoi(buf);
+    sscanf(yytext, "%c %d %d", &operator, &first, &second);
 
     switch(operator) {
         case '+':
