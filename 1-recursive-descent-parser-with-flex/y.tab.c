@@ -95,13 +95,20 @@ void calc(void)
 {
     int lex = yylex();
 
+    Data element;
+
     switch(lex) {
         case ILITERAL:
             int_stk[ip++] = atoi(yytext);
 
             break;
         case LIST_B:
-            int_stk[ip++] = list().pval->d[0].ival;
+            element = list();
+
+            if(element.tag != TDUO || element.pval->d[0].tag != TINT)
+                error();
+
+            int_stk[ip++] = element.pval->d[0].ival;
 
             break;
         case OPRTR:
