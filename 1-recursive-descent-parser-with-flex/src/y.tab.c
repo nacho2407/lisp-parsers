@@ -60,6 +60,12 @@ void token(int lex, Data* data)
 
                     break;
                 case '/':
+                    if(second == 0) {
+                        fprintf(stderr, "division by zero\n");
+
+                        exit(1);
+                    }
+
                     int_stk[ip++] = first / second;
 
                     break;
@@ -134,6 +140,12 @@ void calc(void)
 
                     break;
                 case '/':
+                    if(second == 0) {
+                        fprintf(stderr, "division by zero\n");
+
+                        exit(1);
+                    }
+
                     int_stk[ip++] = first / second;
 
                     break;
