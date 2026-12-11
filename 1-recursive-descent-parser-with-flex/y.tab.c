@@ -132,6 +132,10 @@ void calc(void)
                     break;
             }
             break;
+        case SIMPLE_ARITH:
+            int_stk[ip++] = oprtr_val;
+
+            break;
         default:
             error();
     }
