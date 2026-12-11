@@ -69,6 +69,12 @@ else            .
 
             break;
         case '/':
+            if(second == 0) {
+                fprintf(stderr, "division by zero\n");
+
+                exit(1);
+            }
+
             oprtr_val = first / second;
 
             break;
