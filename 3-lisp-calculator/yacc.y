@@ -113,9 +113,21 @@ Divide  : '/' Divide_term {
 
 Divide_term
     : Divide_term ILITERAL {
+        if($2 == 0) {
+            yyerror("division by zero");
+
+            YYABORT;
+        }
+
         $$ = $1 / $2;
     }
     | Divide_term Expression {
+        if($2 == 0) {
+            yyerror("division by zero");
+
+            YYABORT;
+        }
+
         $$ = $1 / $2;
     }
     | ILITERAL {
@@ -133,9 +145,21 @@ Modulo  : '%' Modulo_term {
 
 Modulo_term
     : Modulo_term ILITERAL {
+        if($2 == 0) {
+            yyerror("division by zero");
+
+            YYABORT;
+        }
+
         $$ = $1 % $2;
     }
     | Modulo_term Expression {
+        if($2 == 0) {
+            yyerror("division by zero");
+
+            YYABORT;
+        }
+
         $$ = $1 % $2;
     }
     | ILITERAL {
