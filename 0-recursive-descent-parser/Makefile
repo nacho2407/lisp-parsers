@@ -8,8 +8,5 @@ lib/libcomp2024.a: lib/src/comp2024.c
 	ar rcs lib/libcomp2024.a lib/comp2024.o
 	rm -f lib/comp2024.o
 
-zip: lib/include lib/libcomp2024.a lex.yy.c lex.yy.h main.c Makefile README.md y.tab.c y.tab.h
-	zip -r main.zip lib/include lib/libcomp2024.a lex.yy.c lex.yy.h main.c Makefile README.md y.tab.c y.tab.h
-
 clean: 
-	rm -f main lib/libcomp2024.a main.zip
+	rm -f main lib/libcomp2024.a
