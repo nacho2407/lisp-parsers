@@ -14,8 +14,5 @@ include/y.tab.h: src/yacc.y
 	mkdir -p include
 	bison -y --defines=include/y.tab.h -o src/y.tab.c src/yacc.y
 
-zip: src/lex.l src/main.c Makefile README.md src/yacc.y
-	zip main.zip src/lex.l src/main.c Makefile README.md src/yacc.y
-
 clean:
-	rm -f main src/lex.yy.c src/y.tab.c include/y.tab.h main.zip
+	rm -f main src/lex.yy.c src/y.tab.c include/y.tab.h

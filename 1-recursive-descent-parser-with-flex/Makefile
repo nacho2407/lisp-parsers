@@ -11,8 +11,5 @@ lib/libcomp2024.a: lib/src/comp2024.c
 src/lex.yy.c: src/lex.l
 	flex -o src/lex.yy.c src/lex.l
 
-zip: lib/include lib/libcomp2024.a src/lex.l include/lex.yy.h src/main.c Makefile README.md src/y.tab.c include/y.tab.h
-	zip -r main.zip lib/include lib/libcomp2024.a src/lex.l include/lex.yy.h src/main.c Makefile README.md src/y.tab.c include/y.tab.h
-
 clean: 
-	rm -f main lib/libcomp2024.a src/lex.yy.c main.zip
+	rm -f main lib/libcomp2024.a src/lex.yy.c
