@@ -1,0 +1,6 @@
+/*/main
+/*/main.exe
+/[01]-*/lib/libcomp2024.a
+/[1-4]-*/src/lex.yy.c
+/[2-4]-*/src/y.tab.c
+/[2-4]-*/include/y.tab.h
