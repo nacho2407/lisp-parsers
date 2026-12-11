@@ -12,8 +12,5 @@ y.tab.c: yacc.y
 y.tab.h: yacc.y
 	bison -dy yacc.y
 
-zip: include/ast.h ast.c lex.l main.c Makefile README.md yacc.y
-	zip main.zip include/ast.h ast.c lex.l main.c Makefile README.md yacc.y
-
 clean:
-	rm -f main lex.yy.c y.tab.c y.tab.h main.zip
+	rm -f main lex.yy.c y.tab.c y.tab.h
