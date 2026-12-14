@@ -97,6 +97,26 @@ Data list(void)
     return cons(first, list());
 }
 
+static void free_data(Data d)
+{
+    switch(d.tag) {
+        case TSYM:
+        case TSTR:
+            free(d.sval);
+
+            break;
+        case TDUO:
+            free_data(d.pval->d[0]);
+            free_data(d.pval->d[1]);
+
+            free(d.pval);
+
+            break;
+        default:
+            break;
+    }
+}
+
 void calc(void)
 {
     int lex = yylex();
@@ -115,6 +135,8 @@ void calc(void)
                 error();
 
             int_stk[ip++] = element.pval->d[0].ival;
+
+            free_data(element);
 
             break;
         case OPRTR:
