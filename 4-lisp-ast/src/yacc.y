@@ -80,6 +80,8 @@ Operation_term
     }
     | Operation_term SYNONYM {
         $$ = mk_func_node(func_stk[sp - 1], $1, mk_sym_node($2));
+
+        free($2);
     }
     | Operation_term Expression {
         $$ = mk_func_node(func_stk[sp - 1], $1, $2);
@@ -89,6 +91,8 @@ Operation_term
     }
     | SYNONYM {
         $$ = mk_sym_node($1);
+
+        free($1);
     }
     | Expression {
         $$ = $1;
@@ -106,6 +110,8 @@ Abs_term
     }
     | SYNONYM {
         $$ = mk_sym_node($1);
+
+        free($1);
     }
     | Expression {
         $$ = $1;
@@ -114,6 +120,8 @@ Abs_term
 
 Setq    : FUNC_SETQ SYNONYM Setq_term {
         $$ = mk_func_node(func_stk[sp - 1], mk_sym_node($2), $3);
+
+        free($2);
     }
     ;
 
@@ -123,6 +131,8 @@ Setq_term
     }
     | SYNONYM {
         $$ = mk_sym_node($1);
+
+        free($1);
     }
     | Expression {
         $$ = $1;
@@ -140,6 +150,8 @@ Print_term
     }
     | SYNONYM {
         $$ = mk_sym_node($1);
+
+        free($1);
     }
     | Expression {
         $$ = $1;
