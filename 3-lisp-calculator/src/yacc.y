@@ -10,16 +10,14 @@
 
 %%
 
-Input   : Term Input
+Input   : Input Term
     | Term
     ;
 
-Term    : Expression NEWLINE {
+Term    : Expression {
         printf("%d\n", $1);     
     }
-    | Expression {
-        printf("%d\n", $1);     
-    }
+    | NEWLINE
     ;
 
 Expression
