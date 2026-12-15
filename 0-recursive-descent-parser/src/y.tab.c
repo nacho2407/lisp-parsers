@@ -52,6 +52,17 @@ void whitespace(void)
         match(LA);
 }
 
+static void append_buf(int c)
+{
+    if(bufp >= MAX_BUF - 1) {
+        fprintf(stderr, "token too long\n");
+
+        exit(1);
+    }
+
+    buf[bufp++] = (char) c;
+}
+
 Data integer(void)
 {
     Data d;
@@ -61,11 +72,11 @@ Data integer(void)
 
         d = mkint(0);
     } else {
-        buf[bufp++] = (char) LA;
+        append_buf(LA);
         non_zero();
 
         while('0' <= LA && LA <= '9') {
-            buf[bufp++] = (char) LA;
+            append_buf(LA);
             digit();
         }
         buf[bufp] = '\0';
@@ -94,17 +105,17 @@ Data synonym(void)
 {
     Data d;
 
-    buf[bufp++] = (char) LA;
+    append_buf(LA);
     non_digit();
 
     while(('0' <= LA && LA <= '9') || ('a' <= LA && LA <= 'z') ||
           ('A' <= LA && LA <= 'Z') || LA == '_') {
         if('0' <= LA && LA <= '9') {
-            buf[bufp++] = (char) LA;
+            append_buf(LA);
 
             digit();
         } else {
-            buf[bufp++] = (char) LA;
+            append_buf(LA);
 
             non_digit();
         }
