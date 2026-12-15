@@ -18,6 +18,28 @@ int yyparse(void)
     return 0;
 }
 
+static void push_int(int value)
+{
+    if(ip >= MAX_STK) {
+        fprintf(stderr, "expression too deep\n");
+
+        exit(1);
+    }
+
+    int_stk[ip++] = value;
+}
+
+static void push_opt(char oprtr)
+{
+    if(op >= MAX_STK) {
+        fprintf(stderr, "expression too deep\n");
+
+        exit(1);
+    }
+
+    opt_stk[op++] = oprtr;
+}
+
 void token(int lex, Data* data)
 {
     switch(lex) {
@@ -38,7 +60,7 @@ void token(int lex, Data* data)
 
             break;
         case OPRTR:
-            opt_stk[op++] = yytext[0];
+            push_opt(yytext[0]);
 
             calc();
             calc();
@@ -48,15 +70,15 @@ void token(int lex, Data* data)
 
             switch(opt_stk[--op]) {
                 case '+':
-                    int_stk[ip++] = first + second;
+                    push_int(first + second);
 
                     break;
                 case '-':
-                    int_stk[ip++] = first - second;
+                    push_int(first - second);
 
                     break;
                 case '*':
-                    int_stk[ip++] = first * second;
+                    push_int(first * second);
 
                     break;
                 case '/':
@@ -66,7 +88,7 @@ void token(int lex, Data* data)
                         exit(1);
                     }
 
-                    int_stk[ip++] = first / second;
+                    push_int(first / second);
 
                     break;
             }
@@ -125,7 +147,7 @@ void calc(void)
 
     switch(lex) {
         case ILITERAL:
-            int_stk[ip++] = atoi(yytext);
+            push_int(atoi(yytext));
 
             break;
         case LIST_B:
@@ -134,13 +156,13 @@ void calc(void)
             if(element.tag != TDUO || element.pval->d[0].tag != TINT)
                 error();
 
-            int_stk[ip++] = element.pval->d[0].ival;
+            push_int(element.pval->d[0].ival);
 
             free_data(element);
 
             break;
         case OPRTR:
-            opt_stk[op++] = yytext[0];
+            push_opt(yytext[0]);
 
             calc();
             calc();
@@ -150,15 +172,15 @@ void calc(void)
 
             switch(opt_stk[--op]) {
                 case '+':
-                    int_stk[ip++] = first + second;
+                    push_int(first + second);
 
                     break;
                 case '-':
-                    int_stk[ip++] = first - second;
+                    push_int(first - second);
 
                     break;
                 case '*':
-                    int_stk[ip++] = first * second;
+                    push_int(first * second);
 
                     break;
                 case '/':
@@ -168,13 +190,13 @@ void calc(void)
                         exit(1);
                     }
 
-                    int_stk[ip++] = first / second;
+                    push_int(first / second);
 
                     break;
             }
             break;
         case SIMPLE_ARITH:
-            int_stk[ip++] = oprtr_val;
+            push_int(oprtr_val);
 
             break;
         default:
