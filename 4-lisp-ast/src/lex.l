@@ -6,6 +6,17 @@
 #include "y.tab.h"
 
 static int sval_active = 0;
+
+static void push_func(char* name)
+{
+    if(sp >= MAX_STK) {
+        fprintf(stderr, "expression too deep\n");
+
+        exit(1);
+    }
+
+    func_stk[sp++] = strdup(name);
+}
 %}
 
 iliteral        [+-]?[0-9]+
@@ -56,25 +67,25 @@ else            .
 }
 
 {operator} {
-    func_stk[sp++] = strdup(yytext);
+    push_func(yytext);
 
     return OPERATOR;
 }
 
 {func_abs} {
-    func_stk[sp++] = strdup(yytext);
+    push_func(yytext);
 
     return FUNC_ABS;
 }
 
 {func_setq} {
-    func_stk[sp++] = strdup(yytext);
+    push_func(yytext);
     
     return FUNC_SETQ;
 }
 
 {func_print} {
-    func_stk[sp++] = strdup(yytext);
+    push_func(yytext);
     
     return FUNC_PRINT;
 }
