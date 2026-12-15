@@ -9,7 +9,7 @@ list_begin      \(
 list_end        \)
 whitespace      [ \t\n]+
 comment         ;.*\n
-string          \".*\"
+string          \"[^\"\n]*\"
 operator        [\+\-\/\*]
 end             \0
 else            .
