@@ -22,24 +22,18 @@ int yyerror(const char *msg);
 
 %%
 
-Input   : Term Input
+Input   : Input Term
     | Term
     ;
 
-Term    : Expression NEWLINE {
+Term    : Expression {
         print_tree($1, 0);
 
         free_node($1);
 
         $1 = NULL;
     }
-    | Expression {
-        print_tree($1, 0);
-
-        free_node($1);
-
-        $1 = NULL;    
-    }
+    | NEWLINE
     ;
 
 Expression
