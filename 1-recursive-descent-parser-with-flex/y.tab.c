@@ -18,6 +18,13 @@ int yyparse(void)
     return 0;
 }
 
+/*!
+ * \brief 정수 스택에 값을 넣고, 스택이 차면 오류를 출력하고 종료한다
+ *        pushes a value onto the integer stack, and exits with an error if it is full
+ *
+ * \param value 넣을 값
+ *              value to push
+ */
 static void push_int(int value)
 {
     if(ip >= MAX_STK) {
@@ -29,6 +36,13 @@ static void push_int(int value)
     int_stk[ip++] = value;
 }
 
+/*!
+ * \brief 연산자 스택에 연산자를 넣고, 스택이 차면 오류를 출력하고 종료한다
+ *        pushes an operator onto the operator stack, and exits with an error if it is full
+ *
+ * \param oprtr 넣을 연산자
+ *              operator to push
+ */
 static void push_opt(char oprtr)
 {
     if(op >= MAX_STK) {
@@ -119,6 +133,13 @@ Data list(void)
     return cons(first, list());
 }
 
+/*!
+ * \brief 값이 가진 문자열과 리스트의 메모리를 모두 해제한다
+ *        frees all strings and lists owned by a value
+ *
+ * \param d 해제할 값
+ *          value to free
+ */
 static void free_data(Data d)
 {
     switch(d.tag) {

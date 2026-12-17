@@ -5,8 +5,17 @@
 #include "ast.h"
 #include "y.tab.h"
 
+// yylval.sval에 해제할 문자열이 들어 있는지 여부
+// whether yylval.sval holds a string to free
 static int sval_active = 0;
 
+/*!
+ * \brief 이름을 복사해 함수 이름 스택에 넣고, 스택이 차면 오류를 출력하고 종료한다
+ *        pushes a copy of a name, and exits with an error if the function name stack is full
+ *
+ * \param name 연산자나 함수 이름
+ *             operator or function name
+ */
 static void push_func(char* name)
 {
     if(sp >= MAX_STK) {
@@ -111,6 +120,13 @@ else            .
 
 %%
 
+/*!
+ * \brief 입력이 끝났을 때 이어 읽을 입력이 없음을 알린다
+ *        tells the scanner that no more input follows
+ *
+ * \return 항상 1
+ *         always 1
+ */
 int yywrap()
 {
     return 1;

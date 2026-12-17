@@ -52,6 +52,13 @@ void whitespace(void)
         match(LA);
 }
 
+/*!
+ * \brief 토큰 버퍼에 글자 하나를 넣고, 버퍼가 차면 오류를 출력하고 종료한다
+ *        appends a character to the token buffer, and exits with an error if it is full
+ *
+ * \param c 넣을 글자
+ *          character to append
+ */
 static void append_buf(int c)
 {
     if(bufp >= MAX_BUF - 1) {
