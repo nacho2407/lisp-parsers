@@ -1,107 +1,185 @@
-# LISP Operation
+# 🧮 3. LISP Calculator
 
-flex로 제작한 어휘 분석기 `yylex()`와 Bison으로 제작한 LR 구문 분석기 `yyparse()`를 이용하여 구현한 LISP 스타일 연산식 계산기 코드입니다.
+**한국어** | [English](./README_en.md)
 
-코드에서 사용된 문법의 EBNF는 아래와 같습니다.
+***flex와 GNU Bison으로 만든 LISP 스타일 계산기***
 
-\-
+`(+ 1 2 3)`처럼 연산자를 괄호 안 맨 앞에 쓰는 LISP 스타일 식을 읽어 계산하고, 식마다 결과를 한 줄씩 출력합니다.
 
-This is the code for a LISP-style arithmetic calculator implemented using the lexical analyzer `yylex()` written in flex and the LR parser `yyparse()` written in Bison.
 
-The EBNF of the grammars used in the code is shown below.
+## 🎮 프로젝트 소개
 
-```EBNF
-<expression> ::= '(' <plus> ')'
-               | '(' <minus> ')'
-               | '(' <multi> ')'
-               | '(' <divide> ')'
-               | '(' <modulo> ')'
-               | '(' <abs> ')'
-               | <null>
-               ;
+- 어휘 분석기는 정수, 괄호, 연산자, `abs`, 줄바꿈을 flex로 나눕니다. 연산자는 `+`, `-`, `*`, `/`, `%`이고, 공백과 `;`부터 줄 끝까지의 주석은 건너뛰며, 어느 규칙에도 맞지 않는 글자는 무시합니다
 
-<plus> ::= '+' <plus_term> ;
+- GNU Bison이 만든 LR 구문 분석기가 **읽는 동안 값을 계산**합니다. Reduce할 때마다 규칙의 동작에서 값을 계산하고, 식 하나를 다 읽으면 그 값을 출력합니다
 
-<plus_term> ::= <plus_term> <iliteral>
-              | <plus_term> <expression>
-              | <iliteral>
-              | <expression>
-              ;
 
-<minus> ::= '-' <minus_term> ;
+## ✨ 구현 결과
 
-<minus_term> ::= <minus_term> <iliteral>
-               | <minus_term> <expression>
-               | <iliteral>
-               | <expression>
-               ;
+- **문법**
 
-<multi> ::= '*' <multi_term> ;
+  아래 EBNF를 따릅니다. 공백과 주석은 토큰 사이에서 건너뛰고, 식 사이의 줄바꿈과 빈 줄은 따로 받아 넘깁니다
 
-<multi_term> ::= <multi_term> <iliteral>
-               | <multi_term> <expression>
-               | <iliteral>
-               | <expression>
-               ;
+  ```EBNF
+  <input> ::= <term> { <term> } ;
+  <term> ::= <expression> | <newline> ;
 
-<divide> ::= '/' <divide_term> ;
+  <expression> ::= '(' <operator> <operand> { <operand> } ')'
+                 | '(' "abs" <operand> ')'
+                 | '(' ')'
+                 ;
+  <operator> ::= '+' | '-' | '*' | '/' | '%' ;
+  <operand> ::= <iliteral> | <expression> ;
 
-<divide_term> ::= <divide_term> <iliteral>
-                | <divide_term> <expression>
-                | <iliteral>
-                | <expression>
-                ;
+  <iliteral> ::= [ '+' | '-' ] <digit> { <digit> } ;
+  <digit> ::= '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' ;
 
-<modulo> ::= '%' <modulo_term> ;
+  <newline> ::= '\n' ;
 
-<modulo_term> ::= <modulo_term> <iliteral>
-                | <modulo_term> <expression>
-                | <iliteral>
-                | <expression>
-                ;
+  <whitespace> ::= ' ' | '\t' ;
+  <comment> ::= ';' { <character> } '\n' ;  (* 줄바꿈을 뺀 글자 *)
+  ```
 
-<abs> ::= <op_abs> <abs_term> ;
+- **산술 연산**
 
-<abs_term> ::= <iliteral>
-             | <expression>
-             ;
+  피연산자는 개수에 제한이 없고, 왼쪽부터 차례로 계산합니다. 피연산자가 하나면 그 값을 그대로 반환하므로 `(- 5)`는 `5`입니다. `/`와 `%`는 C의 정수 나눗셈과 모듈로 연산입니다
 
-<iliteral> ::= [ '+' | '-' ] <digit> { <digit> } ;
-<digit> ::= '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' ;
+  ```sh
+  $ printf '%s\n' '(+ 1 2 3)' '(- 10 1 2)' '(* 2 (+ 1 2))' '(/ 7 2)' '(% 7 3)' | ./main
+  6
+  7
+  6
+  3
+  1
+  ```
 
-<op_abs> ::= "abs" ;
+- **`abs`와 빈 식**
 
+  `abs`는 피연산자 하나의 절댓값이고, 빈 식 `()`의 값은 `0`입니다
+
+  ```sh
+  $ printf '%s\n' '(abs -5)' '()' | ./main
+  5
+  0
+  ```
+
+- **줄바꿈과 주석**
+
+  식 사이의 빈 줄과 주석은 건너뜁니다. 식 하나는 한 줄 안에 써야 하므로, 식을 여러 줄에 나눠 쓰면 구문 오류가 됩니다
+
+  ```sh
+  $ printf '%s\n' '(+ 1 2) ; comment' '' '(* 3 4)' | ./main
+  3
+  12
+  ```
+
+- **오류 처리**
+
+  문법에 맞지 않으면 `syntax error`를, 0으로 나누거나 0으로 나머지를 구하면 `division by zero`를 출력하고 분석을 멈춥니다
+
+  ```sh
+  $ printf '%s\n' '(/ 1 0)' | ./main
+  division by zero
+  ```
+
+
+## 🧑‍💻 작업 상세
+
+### 계산기 문법
+
+- **목표**
+
+  연산자마다 피연산자를 개수에 상관없이 받아, 읽는 동안 바로 계산합니다
+
+- **구현 내용**
+
+  연산자마다 `Plus_term`처럼 왼쪽 재귀 규칙을 두어, 피연산자를 하나 Reduce할 때마다 앞에서 계산한 값과 합칩니다(`$$ = $1 - $2`). 나눗셈과 나머지는 나누는 수가 0이면 `yyerror()`로 알리고 `YYABORT`로 분석을 멈춥니다. 줄바꿈은 식과 따로 받는 항이라 빈 줄이 와도 되고, 입력 전체는 왼쪽 재귀(`Input : Input Term`)라 입력 줄 수가 늘어도 구문 분석기의 스택이 자라지 않습니다
+
+- **한계**
+
+  `int` 범위를 넘는 계산은 검사하지 않아 `(+ 2147483647 1)`의 결과는 `-2147483648`이 되고, `(/ -2147483648 -1)`은 비정상 종료합니다. 어느 규칙에도 맞지 않는 글자는 오류 없이 무시하므로 `(+ 1 x 2)`는 `3`이 됩니다
+
+- **관련 코드**
+
+  [`yacc.y`](./yacc.y), [`lex.l`](./lex.l)
+
+
+## 🛠️ 기술 스택
+
+- **Language**: C89
+
+- **Build**: GCC, GNU Make
+
+- **Lexer / Parser Generator**: flex, GNU Bison
+
+
+## 🖥️ 구조
+
+```mermaid
+flowchart TD
+    input[표준 입력] --> lexer[flex 어휘 분석기]
+    lexer --> parser[LR 구문 분석기]
+    parser --> operand[피연산자 Reduce]
+    operand --> calc[연산자별 계산]
+    calc --> value[식의 값]
+    value -->|안쪽 식| operand
+    value -->|바깥 식| result[결과 출력]
 ```
 
----
 
-이 코드를 실행하기 위해서는 flex와 Bison이 필요합니다.
-
-flex 및 Bison이 설치되어 있지 않은 경우, 아래와 같이 설치합니다.
-
-\-
-
-You will need flex and Bison to run this code.
-
-If you do not have flex and Bison installed, install them as shown below.
-
-```Bash
-$ sudo apt update
-$ sudo apt install flex
-$ sudo apt install bison
+## 📁 디렉토리 구조
 
 ```
+3-lisp-calculator/
+├── lex.l       // flex 어휘 규칙
+├── main.c      // yyparse() 호출
+├── Makefile    // 빌드 설정
+└── yacc.y      // GNU Bison 문법과 계산 동작
+```
 
----
 
-아래와 같이 빌드하고 실행합니다.
+## ❓ 빌드 및 실행
 
-\-
+### 소스 빌드
 
-Build and run as shown below.
+- 요구 사항
 
-```Bash
-$ make
+    - POSIX 환경
+
+    - C89를 지원하는 GCC, GNU Make
+
+    - flex, GNU Bison
+
+1. 이 폴더에서 `make`로 빌드
+
+2. 이 폴더에 생긴 `main` 실행
+
+- 참고
+
+    - `make clean`으로 빌드 결과물을 지웁니다
+
+
+### 실행
+
+`./main`을 실행하고 표준 입력에 식을 한 줄에 하나씩 입력합니다. 터미널에서는 한 줄을 입력할 때마다 계산 결과를 출력합니다.
+
+```sh
 $ ./main
-
+(+ 1 2 3)
+6
+(* 2 (- 10 4))
+12
 ```
+
+- 참고
+
+    - 입력은 EOF까지 읽습니다. 터미널에서 직접 입력할 때는 `Ctrl + D`로 끝냅니다
+
+    - 오류 메시지는 표준 오류로 출력하고, 오류가 발생하면 남은 입력은 처리하지 않습니다
+
+    - 주석은 줄바꿈으로 끝나야 합니다. 줄바꿈 없이 입력이 끝나면 주석의 내용도 입력으로 읽습니다
+
+
+## ⚖️ 라이선스
+
+이 프로젝트의 코드는 MIT 라이선스로 공개합니다. 자세한 내용은 [LICENSE](../LICENSE)를 확인해 주세요.
