@@ -59,6 +59,13 @@ else            .
 
 %%
 
+/*!
+ * \brief 입력이 끝났을 때 이어 읽을 입력이 없음을 알린다
+ *        tells the scanner that no more input follows
+ *
+ * \return 항상 1
+ *         always 1
+ */
 int yywrap()
 {
     return 1;

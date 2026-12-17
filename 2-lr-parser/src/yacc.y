@@ -3,6 +3,15 @@
 
     extern int yylex(void);
     
+    /*!
+     * \brief 구문 오류 메시지를 표준 오류에 출력한다
+     *        prints a syntax error message to standard error
+     *
+     * \param msg GNU Bison이 넘긴 오류 메시지
+     *            error message passed by GNU Bison
+     * \return 항상 -1
+     *         always -1
+     */
     int yyerror(const char* msg);
 %}
 
